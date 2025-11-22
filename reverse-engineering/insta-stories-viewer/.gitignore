@@ -1,0 +1,33 @@
+# 捕获的数据文件
+*.json
+!package.json
+
+# 环境配置
+.env
+
+# Node.js
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# 测试结果
+api-test-results.json
+
+# 临时文件
+*.tmp
+*.log
+*.txt
+!README.md
+!QUICKSTART.md
+
+# 操作系统
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~

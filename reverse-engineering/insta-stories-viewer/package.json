@@ -1,0 +1,22 @@
+{
+  "name": "insta-stories-viewer-reverse-engineering",
+  "version": "1.0.0",
+  "description": "Reverse engineering tools for Instagram Stories Viewer website",
+  "main": "api-client.js",
+  "scripts": {
+    "analyze": "node api-analyzer.js",
+    "test-api": "node api-client.js test",
+    "info": "node api-client.js info"
+  },
+  "keywords": [
+    "instagram",
+    "reverse-engineering",
+    "api",
+    "stories"
+  ],
+  "author": "",
+  "license": "MIT",
+  "engines": {
+    "node": ">=12.0.0"
+  }
+}
