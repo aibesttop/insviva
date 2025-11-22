@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Social Media Viewer - Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 18px;
+            opacity: 0.9;
+        }
+
+        .search-box {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+        }
+
+        .search-form {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .search-form select,
+        .search-form input {
+            padding: 12px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .search-form input:focus {
+            border-color: #667eea;
+        }
+
+        .search-form select {
+            flex: 0 0 150px;
+        }
+
+        .search-form input {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .search-form button {
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .search-form button:hover {
+            transform: translateY(-2px);
+        }
+
+        .search-form button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .results {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            display: none;
+        }
+
+        .results.show {
+            display: block;
+        }
+
+        .results h2 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            display: none;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .loading-spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error {
+            background: #fee;
+            border: 2px solid #fcc;
+            color: #c33;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .error.show {
+            display: block;
+        }
+
+        .profile {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            padding: 20px;
+            background: #f9f9f9;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .profile img {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .profile-info h3 {
+            margin-bottom: 5px;
+        }
+
+        .profile-stats {
+            display: flex;
+            gap: 20px;
+            margin-top: 10px;
+        }
+
+        .profile-stat {
+            text-align: center;
+        }
+
+        .profile-stat strong {
+            display: block;
+            font-size: 18px;
+            color: #667eea;
+        }
+
+        .profile-stat span {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .stories-grid,
+        .posts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .story-item,
+        .post-item {
+            position: relative;
+            padding-bottom: 100%;
+            background: #f0f0f0;
+            border-radius: 8px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .story-item:hover,
+        .post-item:hover {
+            transform: scale(1.05);
+        }
+
+        .story-item img,
+        .post-item img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .api-info {
+            background: #fff3cd;
+            border: 2px solid #ffeaa7;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .api-info h4 {
+            margin-bottom: 10px;
+        }
+
+        .api-info pre {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 4px;
+            overflow-x: auto;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎬 Social Media Viewer</h1>
+            <p>Instagram Stories & Posts Viewer - Demo</p>
+        </div>
+
+        <div class="search-box">
+            <form class="search-form" id="searchForm">
+                <select id="platform">
+                    <option value="instagram">Instagram</option>
+                    <option value="tiktok" disabled>TikTok (即将推出)</option>
+                    <option value="youtube" disabled>YouTube (即将推出)</option>
+                </select>
+
+                <select id="type">
+                    <option value="profile">用户资料</option>
+                    <option value="stories">Stories</option>
+                    <option value="posts">帖子</option>
+                </select>
+
+                <input
+                    type="text"
+                    id="username"
+                    placeholder="输入用户名..."
+                    required
+                />
+
+                <button type="submit">🔍 搜索</button>
+            </form>
+        </div>
+
+        <div class="loading" id="loading">
+            <div class="loading-spinner"></div>
+            <p style="margin-top: 20px;">加载中...</p>
+        </div>
+
+        <div class="error" id="error"></div>
+
+        <div class="results" id="results">
+            <h2 id="resultsTitle">结果</h2>
+            <div id="resultsContent"></div>
+
+            <div class="api-info">
+                <h4>📝 API请求信息</h4>
+                <pre id="apiInfo"></pre>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'http://localhost:3000/api/v1';
+
+        const form = document.getElementById('searchForm');
+        const loading = document.getElementById('loading');
+        const error = document.getElementById('error');
+        const results = document.getElementById('results');
+        const resultsTitle = document.getElementById('resultsTitle');
+        const resultsContent = document.getElementById('resultsContent');
+        const apiInfo = document.getElementById('apiInfo');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const platform = document.getElementById('platform').value;
+            const type = document.getElementById('type').value;
+            const username = document.getElementById('username').value;
+
+            // 显示加载状态
+            loading.classList.add('show');
+            error.classList.remove('show');
+            results.classList.remove('show');
+
+            try {
+                let endpoint = '';
+
+                switch (type) {
+                    case 'profile':
+                        endpoint = `/${platform}/user/${username}`;
+                        break;
+                    case 'stories':
+                        endpoint = `/${platform}/user/${username}/stories`;
+                        break;
+                    case 'posts':
+                        endpoint = `/${platform}/user/${username}/posts`;
+                        break;
+                }
+
+                const url = `${API_BASE_URL}${endpoint}`;
+                const response = await fetch(url);
+                const data = await response.json();
+
+                // 显示API信息
+                apiInfo.textContent = JSON.stringify({
+                    url: url,
+                    method: 'GET',
+                    response: data
+                }, null, 2);
+
+                if (!data.success) {
+                    throw new Error(data.error.message);
+                }
+
+                // 显示结果
+                displayResults(type, data.data);
+
+            } catch (err) {
+                error.textContent = `错误: ${err.message}`;
+                error.classList.add('show');
+            } finally {
+                loading.classList.remove('show');
+            }
+        });
+
+        function displayResults(type, data) {
+            resultsContent.innerHTML = '';
+            results.classList.add('show');
+
+            if (type === 'profile') {
+                resultsTitle.textContent = '用户资料';
+                resultsContent.innerHTML = `
+                    <div class="profile">
+                        <img src="${data.profilePicUrl}" alt="${data.username}" />
+                        <div class="profile-info">
+                            <h3>${data.fullName || data.username}</h3>
+                            <p>@${data.username}</p>
+                            ${data.bio ? `<p style="margin-top: 10px;">${data.bio}</p>` : ''}
+                            <div class="profile-stats">
+                                ${data.followerCount !== undefined ? `
+                                    <div class="profile-stat">
+                                        <strong>${formatNumber(data.followerCount)}</strong>
+                                        <span>粉丝</span>
+                                    </div>
+                                ` : ''}
+                                ${data.followingCount !== undefined ? `
+                                    <div class="profile-stat">
+                                        <strong>${formatNumber(data.followingCount)}</strong>
+                                        <span>关注</span>
+                                    </div>
+                                ` : ''}
+                                ${data.postCount !== undefined ? `
+                                    <div class="profile-stat">
+                                        <strong>${formatNumber(data.postCount)}</strong>
+                                        <span>帖子</span>
+                                    </div>
+                                ` : ''}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else if (type === 'stories') {
+                resultsTitle.textContent = `Stories (${data.length})`;
+
+                if (data.length === 0) {
+                    resultsContent.innerHTML = '<p>该用户暂无Stories</p>';
+                    return;
+                }
+
+                const grid = document.createElement('div');
+                grid.className = 'stories-grid';
+
+                data.forEach(story => {
+                    const media = story.media[0];
+                    const item = document.createElement('div');
+                    item.className = 'story-item';
+                    item.innerHTML = `<img src="${media.url || media.thumbnailUrl}" alt="Story" />`;
+                    item.onclick = () => window.open(media.url, '_blank');
+                    grid.appendChild(item);
+                });
+
+                resultsContent.appendChild(grid);
+            } else if (type === 'posts') {
+                resultsTitle.textContent = `帖子 (${data.length})`;
+
+                if (data.length === 0) {
+                    resultsContent.innerHTML = '<p>该用户暂无帖子</p>';
+                    return;
+                }
+
+                const grid = document.createElement('div');
+                grid.className = 'posts-grid';
+
+                data.forEach(post => {
+                    const media = post.media[0];
+                    const item = document.createElement('div');
+                    item.className = 'post-item';
+                    item.innerHTML = `<img src="${media.thumbnailUrl || media.url}" alt="Post" />`;
+                    item.onclick = () => window.open(media.url, '_blank');
+                    grid.appendChild(item);
+                });
+
+                resultsContent.appendChild(grid);
+            }
+        }
+
+        function formatNumber(num) {
+            if (num >= 1000000) {
+                return (num / 1000000).toFixed(1) + 'M';
+            }
+            if (num >= 1000) {
+                return (num / 1000).toFixed(1) + 'K';
+            }
+            return num.toString();
+        }
+    </script>
+</body>
+</html>
